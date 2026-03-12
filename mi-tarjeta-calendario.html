@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MiTarjeta">
+<meta name="theme-color" content="#0a0a12">
+<title>Mi Tarjeta</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💳</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --diners: #8B7BFF;
+  --inter: #FF5C8A;
+  --ripley: #FF8B4E;
+  --sueldo: #34D399;
+  --glass: rgba(255,255,255,0.08);
+  --glass-border: rgba(255,255,255,0.12);
+  --glass-strong: rgba(255,255,255,0.14);
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body {
+  height: 100%;
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: #0a0a12;
+  color: #fff;
+  overflow-x: hidden;
+}
+.scene {
+  min-height: 100vh;
+  min-height: 100dvh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse at 25% 20%, rgba(139,123,255,0.25) 0%, transparent 50%),
+    radial-gradient(ellipse at 75% 60%, rgba(255,92,138,0.2) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 90%, rgba(255,139,78,0.15) 0%, transparent 50%),
+    #0a0a12;
+}
+.bg-noise {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 128px;
+}
+.content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 420px;
+  padding: 0 20px;
+}
+.header {
+  padding: 32px 0 8px;
+}
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2px;
+}
+.header-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.5);
+}
+.header-dot::before {
+  content: '';
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--sueldo);
+  animation: pulse 2s ease infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
+.header-brand {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.header-month {
+  font-size: 52px;
+  font-weight: 800;
+  letter-spacing: -2px;
+  line-height: 1.1;
+}
+.month-nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin: 12px 0 20px;
+}
+.nav-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  color: rgba(255,255,255,0.6);
+  font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: all .2s;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.nav-btn:active { transform: scale(0.88); background: var(--glass-strong); }
+.nav-btn:disabled { opacity: 0.2; }
+.today-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 auto 20px;
+  padding: 10px 20px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 50px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  font-size: 14px;
+  font-weight: 500;
+}
+.today-pill-dot { width: 10px; height: 10px; border-radius: 50%; }
+.today-pill-float {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+}
+.glass-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  padding: 20px 14px 16px;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  margin-bottom: 20px;
+}
+.cal-headers {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 6px;
+}
+.cal-h {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.3);
+  text-align: center;
+  padding: 4px 0;
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+.day-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 7px 0 5px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all .15s;
+  min-height: 60px;
+  gap: 3px;
+}
+.day-cell:active { transform: scale(0.9); }
+.day-cell.empty { min-height: 0; cursor: default; }
+.day-cell.empty:active { transform: none; }
+.day-cell.selected { background: var(--glass-strong); }
+.day-num {
+  font-size: 16px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.85);
+  line-height: 1;
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+}
+.day-cell.today .day-num {
+  background: var(--inter);
+  color: #fff;
+}
+.day-bar {
+  width: 22px;
+  height: 4px;
+  border-radius: 2px;
+}
+.day-sub {
+  font-size: 7.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.day-cell.sueldo-day .day-num { color: var(--sueldo); }
+.detail-panel {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 16px;
+  margin-bottom: 20px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  display: none;
+}
+.detail-panel.show { display: block; }
+.detail-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.detail-date { font-size: 18px; font-weight: 700; }
+.detail-badge {
+  font-size: 12px; font-weight: 600;
+  padding: 4px 12px; border-radius: 20px;
+}
+.detail-flow {
+  display: flex;
+  align-items: center;
+}
+.detail-step {
+  flex: 1;
+  text-align: center;
+  padding: 10px 4px;
+  border-radius: 12px;
+}
+.ds-label { font-size: 9px; color: rgba(255,255,255,0.35); margin-bottom: 2px; }
+.ds-val { font-size: 12px; font-weight: 600; }
+.detail-arrow { color: rgba(255,255,255,0.2); font-size: 11px; padding: 0 2px; }
+.pagos-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 24px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.pagos-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 1.5px;
+  margin-bottom: 14px;
+}
+.pago-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.pago-row:last-child { border: none; }
+.pago-left { display: flex; align-items: center; gap: 10px; }
+.pago-dot { width: 8px; height: 8px; border-radius: 3px; }
+.pago-name { font-size: 13px; font-weight: 500; }
+.pago-right { text-align: right; }
+.pago-date {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; font-weight: 600;
+}
+.pago-sueldo { font-size: 10px; color: rgba(255,255,255,0.3); margin-top: 1px; }
+.legend-section { padding: 0 4px 40px; }
+.legend-title { font-size: 16px; font-weight: 700; margin-bottom: 14px; }
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
+}
+.legend-bar { width: 24px; height: 4px; border-radius: 2px; flex-shrink: 0; }
+.legend-text { font-size: 13px; color: rgba(255,255,255,0.55); }
+.legend-text strong { font-weight: 600; color: rgba(255,255,255,0.85); }
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="bg-layer"></div>
+  <div class="bg-noise"></div>
+  <div class="content">
+    <div class="header">
+      <div class="header-top">
+        <div class="header-dot">Qué tarjeta usar hoy</div>
+        <div class="header-brand">mi tarjeta</div>
+      </div>
+      <div class="header-month" id="monthName">Marzo</div>
+    </div>
+    <div class="month-nav">
+      <button class="nav-btn" id="prev" onclick="changeMonth(-1)">‹</button>
+      <span style="font-size:14px;font-weight:500;color:rgba(255,255,255,0.5);min-width:40px;text-align:center;" id="yearLabel">2026</span>
+      <button class="nav-btn" id="next" onclick="changeMonth(1)">›</button>
+    </div>
+    <div class="today-pill" id="todayPill">
+      <div class="today-pill-dot" id="todayDot"></div>
+      <span id="todayText">—</span>
+      <span class="today-pill-float" id="todayFloat">—</span>
+    </div>
+    <div class="glass-card">
+      <div class="cal-headers">
+        <div class="cal-h">D</div><div class="cal-h">L</div><div class="cal-h">M</div>
+        <div class="cal-h">M</div><div class="cal-h">J</div><div class="cal-h">V</div><div class="cal-h">S</div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+    <div class="detail-panel" id="detailPanel">
+      <div class="detail-top">
+        <div class="detail-date" id="detailDate">—</div>
+        <div class="detail-badge" id="detailBadge">—</div>
+      </div>
+      <div class="detail-flow" id="detailFlow"></div>
+    </div>
+    <div class="pagos-card">
+      <div class="pagos-title">PRÓXIMOS PAGOS</div>
+      <div id="pagosContent"></div>
+    </div>
+    <div class="legend-section">
+      <div class="legend-title">Éstas ya las conoces:</div>
+      <div class="legend-item"><div class="legend-bar" style="background:var(--diners);"></div><div class="legend-text"><strong>Diners</strong> del 1 al 11 · paga el 15</div></div>
+      <div class="legend-item"><div class="legend-bar" style="background:var(--inter);"></div><div class="legend-text"><strong>Interbank</strong> del 12 al 15 · paga el 5</div></div>
+      <div class="legend-item"><div class="legend-bar" style="background:var(--ripley);"></div><div class="legend-text"><strong>Ripley</strong> del 16 al 25 · paga el 10</div></div>
+      <div class="legend-item"><div class="legend-bar" style="background:var(--diners);"></div><div class="legend-text"><strong>Diners</strong> del 26 al fin de mes · paga el 15</div></div>
+      <div class="legend-item"><div class="legend-bar" style="background:var(--sueldo);"></div><div class="legend-text"><strong>Sueldo</strong> cada 25 del mes</div></div>
+    </div>
+  </div>
+</div>
+<script>
+const MS=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const CARDS={diners:{name:'Diners',color:'#8B7BFF'},inter:{name:'Interbank',color:'#FF5C8A'},ripley:{name:'Ripley',color:'#FF8B4E'}};
+let cOff=0, selDay=null;
+function dim(y,m){return new Date(y,m+1,0).getDate();}
+function fdow(y,m){return new Date(y,m,1).getDay();}
+function getInfo(d,m,y){
+  let type,floatD,payD,sueldo,closeD,cycleT;
+  if(d>=1&&d<=11){
+    type='diners';
+    floatD=Math.round((new Date(y,m+1,15)-new Date(y,m,d))/864e5);
+    payD='15 '+MS[(m+1)%12].slice(0,3);
+    sueldo='25 '+MS[m].slice(0,3);
+    closeD='25 '+MS[m].slice(0,3);
+    cycleT='26 '+MS[(m-1+12)%12].slice(0,3)+' – 25 '+MS[m].slice(0,3);
+  }else if(d>=12&&d<=15){
+    type='inter';
+    floatD=Math.round((new Date(y,m+2,5)-new Date(y,m,d))/864e5);
+    payD='5 '+MS[(m+2)%12].slice(0,3);
+    sueldo='25 '+MS[(m+1)%12].slice(0,3);
+    closeD='11 '+MS[(m+1)%12].slice(0,3);
+    cycleT='12 '+MS[m].slice(0,3)+' – 11 '+MS[(m+1)%12].slice(0,3);
+  }else if(d>=16&&d<=25){
+    type='ripley';
+    floatD=Math.round((new Date(y,m+2,10)-new Date(y,m,d))/864e5);
+    payD='10 '+MS[(m+2)%12].slice(0,3);
+    sueldo='25 '+MS[(m+1)%12].slice(0,3);
+    closeD='12 '+MS[(m+1)%12].slice(0,3);
+    cycleT='13 '+MS[m].slice(0,3)+' – 12 '+MS[(m+1)%12].slice(0,3);
+  }else{
+    type='diners';
+    floatD=Math.round((new Date(y,m+2,15)-new Date(y,m,d))/864e5);
+    payD='15 '+MS[(m+2)%12].slice(0,3);
+    sueldo='25 '+MS[(m+1)%12].slice(0,3);
+    closeD='25 '+MS[(m+1)%12].slice(0,3);
+    cycleT='26 '+MS[m].slice(0,3)+' – 25 '+MS[(m+1)%12].slice(0,3);
+  }
+  return{type,card:CARDS[type],floatD,payD,sueldo,closeD,cycleT};
+}
+function renderToday(){
+  const n=new Date(),info=getInfo(n.getDate(),n.getMonth(),n.getFullYear());
+  document.getElementById('todayDot').style.background=info.card.color;
+  const tt=document.getElementById('todayText');
+  tt.textContent='Hoy usa '+info.card.name;tt.style.color=info.card.color;
+  const tf=document.getElementById('todayFloat');
+  tf.textContent=info.floatD+'d';tf.style.color=info.card.color;
+}
+function render(){
+  const n=new Date(),t=new Date(n.getFullYear(),n.getMonth()+cOff,1);
+  const y=t.getFullYear(),m=t.getMonth(),dm=dim(y,m),fo=fdow(y,m);
+  const td=cOff===0?n.getDate():-1;
+  document.getElementById('monthName').textContent=MS[m];
+  document.getElementById('yearLabel').textContent=y;
+  document.getElementById('next').disabled=cOff>=11;
+  const g=document.getElementById('calGrid');g.innerHTML='';
+  for(let i=0;i<fo;i++){const e=document.createElement('div');e.className='day-cell empty';g.appendChild(e);}
+  for(let d=1;d<=dm;d++){
+    const info=getInfo(d,m,y),el=document.createElement('div');
+    el.className='day-cell';
+    if(d===td)el.classList.add('today');
+    if(d===selDay)el.classList.add('selected');
+    if(d===25)el.classList.add('sueldo-day');
+    const numH=d===td?'<div class="day-num" style="background:'+info.card.color+';color:#fff;">'+d+'</div>':'<div class="day-num">'+d+'</div>';
+    const sub=d===25?'<div class="day-sub" style="color:var(--sueldo);">Sueldo</div>':'<div class="day-sub" style="color:rgba(255,255,255,0.3);">'+info.floatD+'d</div>';
+    el.innerHTML=numH+'<div class="day-bar" style="background:'+info.card.color+';"></div>'+sub;
+    const dd=d;el.addEventListener('click',()=>{selDay=dd;showDetail(dd,m,y);render();});
+    g.appendChild(el);
+  }
+  renderPagos(m);
+}
+function showDetail(d,m,y){
+  const info=getInfo(d,m,y),p=document.getElementById('detailPanel');p.classList.add('show');
+  const dd=document.getElementById('detailDate');dd.textContent=d+' de '+MS[m];dd.style.color=info.card.color;
+  const bb=document.getElementById('detailBadge');bb.textContent=info.card.name+' · '+info.floatD+'d';bb.style.background=info.card.color+'22';bb.style.color=info.card.color;
+  document.getElementById('detailFlow').innerHTML=
+    '<div class="detail-step" style="background:'+info.card.color+'11;"><div class="ds-label">Compra</div><div class="ds-val" style="color:'+info.card.color+';">'+d+' '+MS[m].slice(0,3)+'</div></div>'+
+    '<div class="detail-arrow">→</div>'+
+    '<div class="detail-step"><div class="ds-label">Cierra</div><div class="ds-val">'+info.closeD+'</div></div>'+
+    '<div class="detail-arrow">→</div>'+
+    '<div class="detail-step" style="background:rgba(52,211,153,0.1);"><div class="ds-label">Sueldo</div><div class="ds-val" style="color:#34D399;">'+info.sueldo+'</div></div>'+
+    '<div class="detail-arrow">→</div>'+
+    '<div class="detail-step" style="background:'+info.card.color+'11;"><div class="ds-label">Pagas</div><div class="ds-val" style="color:'+info.card.color+';">'+info.payD+'</div></div>';
+}
+function renderPagos(m){
+  const ps=[
+    {name:'Diners 1-11',color:'#8B7BFF',pay:'15 '+MS[(m+1)%12].slice(0,3),sue:'Sueldo 25 '+MS[m].slice(0,3)},
+    {name:'Interbank 12-15',color:'#FF5C8A',pay:'5 '+MS[(m+2)%12].slice(0,3),sue:'Sueldo 25 '+MS[(m+1)%12].slice(0,3)},
+    {name:'Ripley 16-25',color:'#FF8B4E',pay:'10 '+MS[(m+2)%12].slice(0,3),sue:'Sueldo 25 '+MS[(m+1)%12].slice(0,3)},
+    {name:'Diners 26+',color:'#8B7BFF',pay:'15 '+MS[(m+2)%12].slice(0,3),sue:'Sueldo 25 '+MS[(m+1)%12].slice(0,3)}
+  ];
+  document.getElementById('pagosContent').innerHTML=ps.map(p=>
+    '<div class="pago-row"><div class="pago-left"><div class="pago-dot" style="background:'+p.color+';"></div><div class="pago-name">'+p.name+'</div></div><div class="pago-right"><div class="pago-date" style="color:'+p.color+';">'+p.pay+'</div><div class="pago-sueldo">'+p.sue+'</div></div></div>'
+  ).join('');
+}
+function changeMonth(dir){cOff+=dir;selDay=null;document.getElementById('detailPanel').classList.remove('show');render();}
+
+let lastDay=new Date().getDate();
+function checkNewDay(){
+  const now=new Date();
+  if(now.getDate()!==lastDay){
+    lastDay=now.getDate();
+    cOff=0;selDay=null;
+    document.getElementById('detailPanel').classList.remove('show');
+    renderToday();render();
+  }
+}
+setInterval(checkNewDay,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkNewDay();renderToday();}});
+window.addEventListener('focus',()=>{checkNewDay();renderToday();});
+
+renderToday();render();
+</script>
+</body>
+</html>
